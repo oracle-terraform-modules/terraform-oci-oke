@@ -301,6 +301,18 @@ variable "allow_rules_cp" {
   type        = any
 }
 
+variable "allow_rules_bastion" {
+  default     = {}
+  description = "A map of additional rules to allow traffic for the bastion."
+  type        = any
+}
+
+variable "allow_rules_operator" {
+  default     = {}
+  description = "A map of additional rules to allow traffic for the operator."
+  type        = any
+}
+
 variable "allow_rules_internal_lb" {
   default     = {}
   description = "A map of additional rules to allow incoming traffic for internal load balancers."

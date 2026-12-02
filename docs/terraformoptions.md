@@ -206,6 +206,8 @@ See [Network layout](./diagrams.md#network-layout) for how the NSG-backed subnet
 | `allow_worker_ssh_access` | Allow SSH access to worker nodes. | `true` / `false` | `false` |
 | `allow_bastion_cluster_access` | Allow bastion to cluster endpoint access. | `true` / `false` | `false` |
 | `allow_rules_cp` | Additional NSG rules for the control plane. | map(any) | `{}` |
+| `allow_rules_bastion` | Additional NSG rules for the bastion. | map(any) | `{}` |
+| `allow_rules_operator` | Additional NSG rules for the operator. | map(any) | `{}` |
 | `allow_rules_internal_lb` | Additional NSG rules for internal load balancers. | map(any) | `{}` |
 | `allow_rules_pods` | Additional NSG rules for pods. | map(any) | `{}` |
 | `allow_rules_public_lb` | Additional NSG rules for public load balancers. | map(any) | `{}` |

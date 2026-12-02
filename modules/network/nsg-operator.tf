@@ -43,6 +43,7 @@ locals {
           protocol = local.tcp_protocol, port = local.ssh_port, source = local.bastion_nsg_id, source_type = local.rule_type_nsg,
         }
     }) : {},
+    var.allow_rules_operator,
     try(var.nsgs.operator.rules, {})
   )
 
@@ -78,6 +79,7 @@ locals {
           protocol = local.tcp_protocol, destination_port_min = local.ssh_port, destination_port_max = local.ssh_port, source = local.bastion_nsg_id, source_type = local.rule_type_nsg
         },
     }) : {},
+    var.allow_rules_operator,
     try(var.nsgs.operator.rules, {})
   )
 }
