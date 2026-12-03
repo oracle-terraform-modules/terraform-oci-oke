@@ -7,6 +7,11 @@ provider "oci" {
   region              = var.region
 }
 
+data "oci_containerengine_cluster" "existing" {
+  count      = var.kubernetes_version == null ? 1 : 0
+  cluster_id = var.cluster_id
+}
+
 module "workers_only" {
   source              = "../../../"
   providers           = { oci.home = oci }
@@ -15,6 +20,7 @@ module "workers_only" {
   vcn_id              = var.vcn_id
   bastion_public_ip   = var.bastion_public_ip
   cluster_id          = var.cluster_id
+  kubernetes_version  = var.kubernetes_version == null ? data.oci_containerengine_cluster.existing[0].kubernetes_version : var.kubernetes_version
   operator_private_ip = var.operator_private_ip
   ssh_public_key_path = var.ssh_public_key_path
 

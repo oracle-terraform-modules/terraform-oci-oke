@@ -12,3 +12,5 @@ Composable deployment profiles that enable only the components you need:
 ## Usage
 
 Each profile is a self-contained Terraform root module. Copy the profile directory and configure the variables.
+
+The `workers-only` profile uses the existing cluster's Kubernetes version by default. Set `kubernetes_version` to a compatible older version to pin the worker pools. An explicit value skips the profile's cluster lookup.
