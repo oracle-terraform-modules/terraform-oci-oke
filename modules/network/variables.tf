@@ -14,8 +14,10 @@ variable "use_defined_tags" { type = bool }
 # Network
 variable "allow_node_port_access" { type = bool }
 variable "allow_pod_internet_access" { type = bool }
+variable "allow_rules_bastion" { type = any }
 variable "allow_rules_cp" { type = any }
 variable "allow_rules_internal_lb" { type = any }
+variable "allow_rules_operator" { type = any }
 variable "allow_rules_pods" { type = any }
 variable "allow_rules_public_lb" { type = any }
 variable "allow_rules_workers" { type = any }
