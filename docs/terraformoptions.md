@@ -272,7 +272,7 @@ Relevant diagrams:
 | `oke_ip_families` | Override the `ip_families` cluster attribute. Defaults to `["IPv4", "IPv6"]` when dual-stack defaults are enabled, otherwise `["IPv4"]`. | list(string) | `[]` |
 | `pods_cidr` | CIDR range for Kubernetes pods. Must not overlap with VCN, worker, or LB subnets. | CIDR string | `"10.244.0.0/16"` |
 | `services_cidr` | CIDR range for Kubernetes services. Must not overlap with the VCN CIDR. | CIDR string | `"10.96.0.0/16"` |
-| `kubernetes_version` | Kubernetes version for the cluster. | string (e.g. `"v1.34.2"`) | `"v1.34.2"` |
+| `kubernetes_version` | Kubernetes version for the cluster. | string (e.g. `"v1.37.1"`) | `"v1.37.1"` |
 | `cluster_kms_key_id` | KMS key OCID for Kubernetes secrets encryption. | OCID string | `""` |
 | `use_signed_images` | Enforce that only signed container images can be deployed. | `true` / `false` | `false` |
 | `image_signing_keys` | KMS key IDs used to verify signed images. | set(string) | `[]` |
@@ -286,7 +286,7 @@ Basic cluster example:
 
 ```hcl
 cluster_name       = "oke-example"
-kubernetes_version = "v1.34.2"
+kubernetes_version = "v1.37.1"
 ```
 
 Enhanced cluster example:
@@ -295,7 +295,7 @@ Enhanced cluster example:
 cluster_name                      = "oke"
 cluster_type                      = "enhanced"
 cni_type                          = "flannel"
-kubernetes_version                = "v1.34.2"
+kubernetes_version                = "v1.37.1"
 assign_public_ip_to_control_plane = true
 ```
 
