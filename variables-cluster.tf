@@ -103,7 +103,7 @@ variable "services_cidr" {
 }
 
 variable "kubernetes_version" {
-  default     = "v1.34.2"
+  default     = "v1.37.1"
   description = "The version of kubernetes to use when provisioning OKE or to upgrade an existing OKE cluster to."
   type        = string
 }
