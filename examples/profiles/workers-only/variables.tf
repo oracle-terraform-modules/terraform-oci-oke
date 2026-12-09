@@ -9,6 +9,11 @@ variable "bastion_public_ip" { type = string }
 variable "cluster_id" { type = string }
 variable "worker_subnet_id" { type = string }
 
+variable "kubernetes_version" {
+  default = null
+  type    = string
+}
+
 variable "config_file_profile" {
   default = "DEFAULT"
   type    = string

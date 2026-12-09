@@ -88,7 +88,7 @@ Provider credentials are intentionally configured in `provider.tf`, not in `terr
 # Cluster
 create_cluster     = true
 cluster_name       = "oke-cluster"
-kubernetes_version = "v1.34.2"
+kubernetes_version = "v1.37.1"
 
 # Workers
 worker_pool_mode = "node-pool"
@@ -177,7 +177,7 @@ terraform apply
 ```
 
 Common updates:
-- **Kubernetes version**: Change `kubernetes_version` and run `terraform apply`
+- **Kubernetes version**: For an existing cluster, explicitly set `kubernetes_version` to the desired version. Upgrade the control plane one minor version at a time and run `terraform apply` for each step. For example, upgrade 1.34 to 1.35, then 1.36, then 1.37. See [Upgrading a Cluster](https://docs.oracle.com/en-us/iaas/Content/ContEng/Concepts/contengupgradeoverview.htm).
 - **Worker pool size**: Adjust `worker_pool_size` or individual pool `size`
 - **Add worker pools**: Add entries to the `worker_pools` map
 - **Extensions**: Enable extensions by setting `<extension>_install = true`
