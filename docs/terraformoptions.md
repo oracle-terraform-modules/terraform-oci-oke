@@ -293,9 +293,10 @@ load_balancer_subnet_defaults = "by_visibility"
 
 In this mode, `load_balancers` selects which defaults to configure: `public`
 uses the `pub_lb` role, `internal` uses `int_lb`, and `both` uses both roles.
-Each selected role needs a regional subnet, either created by the module or
-supplied through `subnets`. The cluster submodule requires OCI provider v10.0.0
-or later in either mode.
+The module supports at most one public and one private default subnet. Each
+selected role needs a regional subnet, either created by the module or supplied
+through `subnets`. The cluster submodule requires OCI provider v10.0.0 or later
+in either mode.
 
 The Service's internal annotation determines its visibility. Explicit subnet
 annotations override the cluster defaults. Before opting in on an existing

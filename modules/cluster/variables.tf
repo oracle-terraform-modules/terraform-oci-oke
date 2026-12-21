@@ -24,7 +24,19 @@ variable "service_lb_subnet_sets" {
     visibility = string
     subnet_ids = list(string)
   }))
-  default = []
+  default  = []
+  nullable = false
+
+  validation {
+    condition = (
+      length(var.service_lb_subnet_sets) == length(distinct([for subnet_set in var.service_lb_subnet_sets : subnet_set.visibility])) &&
+      alltrue([
+        for subnet_set in var.service_lb_subnet_sets :
+        contains(["PUBLIC", "PRIVATE"], subnet_set.visibility) && length(subnet_set.subnet_ids) == 1
+      ])
+    )
+    error_message = "Configure at most one PUBLIC and one PRIVATE load balancer subnet set, with exactly one subnet ID per set."
+  }
 }
 variable "services_cidr" { type = string }
 variable "tag_namespace" { type = string }
