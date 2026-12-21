@@ -19,6 +19,27 @@ variable "image_signing_keys" { type = set(string) }
 variable "kubernetes_version" { type = string }
 variable "pods_cidr" { type = string }
 variable "service_lb_subnet_id" { type = string }
+variable "service_lb_subnet_sets" {
+  type = list(object({
+    visibility = string
+    subnet_ids = list(string)
+  }))
+  default  = []
+  nullable = false
+
+  validation {
+    condition = (
+      length(var.service_lb_subnet_sets) == length(distinct([for subnet_set in var.service_lb_subnet_sets : subnet_set.visibility])) &&
+      alltrue([
+        for subnet_set in var.service_lb_subnet_sets :
+        contains(["PUBLIC", "PRIVATE"], subnet_set.visibility) &&
+        length(subnet_set.subnet_ids) >= 1 &&
+        length(subnet_set.subnet_ids) <= (subnet_set.visibility == "PUBLIC" ? 2 : 1)
+      ])
+    )
+    error_message = "Configure at most one PUBLIC and one PRIVATE subnet set. PUBLIC requires one or two subnet IDs and PRIVATE requires exactly one subnet ID."
+  }
+}
 variable "services_cidr" { type = string }
 variable "tag_namespace" { type = string }
 variable "use_defined_tags" { type = string }

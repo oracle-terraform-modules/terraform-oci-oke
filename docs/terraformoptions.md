@@ -277,10 +277,43 @@ Relevant diagrams:
 | `use_signed_images` | Enforce that only signed container images can be deployed. | `true` / `false` | `false` |
 | `image_signing_keys` | KMS key IDs used to verify signed images. | set(string) | `[]` |
 | `load_balancers` | Type of subnets created for load balancers. | `"public"` / `"internal"` / `"both"` | `"both"` |
-| `preferred_load_balancer` | Preferred load balancer subnet type. | `"public"` / `"internal"` | `"public"` |
+| `load_balancer_subnet_defaults` | Select a single default LB subnet or separate defaults for public and private Services. | `"legacy"` / `"by_visibility"` | `"legacy"` |
+| `public_load_balancer_subnet_ids` | Ordered override for the public default in visibility mode. Supply one regional subnet or two AD-specific subnets. | list(string) | `[]` |
+| `preferred_load_balancer` | Default load balancer subnet type in legacy mode. | `"public"` / `"internal"` | `"public"` |
 | `oidc_discovery_enabled` | Enable OIDC discovery for third-party token validation. Requires enhanced cluster. | `true` / `false` | `false` |
 | `oidc_token_auth_enabled` | Enable OIDC token authentication via API server flags. Requires enhanced cluster. | `true` / `false` | `false` |
 | `oidc_token_authentication_config` | OIDC token authentication configuration (client_id, issuer_url, username_claim, required_claims). | any | `{}` |
+
+To select separate default subnets for public and private Services, use OCI
+provider v10.0.0 or later and Kubernetes v1.34 or later:
+
+```hcl
+load_balancers                = "both"
+load_balancer_subnet_defaults = "by_visibility"
+```
+
+In this mode, `load_balancers` selects which defaults to configure: `public`
+uses the `pub_lb` role, `internal` uses `int_lb`, and `both` uses both roles.
+Each selected role normally uses one subnet, either created by the module or
+supplied through `subnets`. To use two public AD-specific subnets, set
+`public_load_balancer_subnet_ids = [<first subnet OCID>, <second subnet OCID>]`
+using public subnets in different availability domains of the cluster VCN.
+OCI Load Balancers use both subnets. OCI Network Load Balancers use the first
+subnet, so order matters. Set `subnets.pub_lb.create = "never"` if you do not
+need the module to create a separate public LB subnet. The private default uses
+one `int_lb` subnet. A caller-supplied private AD-specific subnet can serve as
+the default for both private LBs and private NLBs. A regional subnet gives a
+private NLB regional scope. The cluster submodule requires OCI provider v10.0.0
+or later in either mode.
+
+The Service's internal annotation determines its visibility. Explicit subnet
+annotations override the cluster defaults. Before opting in on an existing
+cluster, review the Terraform plan for replacement and make sure that every
+visibility needed by newly created Services has a default or an explicit subnet
+annotation. Existing load balancers keep their subnet placement. OCI may retain
+the old subnet field during the initial rollout, so configure the defaults
+without relying on that fallback. See [Selecting Load Balancer Subnets](https://docs.oracle.com/en-us/iaas/Content/ContEng/Tasks/contengconfiguringloadbalancersnetworkloadbalancers-subtopic.htm#selecting-load-balancer-subnets)
+and the [OCI release note](https://docs.oracle.com/en-us/iaas/releasenotes/conteng/conteng_Portable-subnet-selection.htm).
 
 Basic cluster example:
 

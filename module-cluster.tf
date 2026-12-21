@@ -66,10 +66,21 @@ module "cluster" {
   control_plane_subnet_id           = try(module.network.control_plane_subnet_id, "") # safe destroy; validated in submodule
   pods_cidr                         = var.pods_cidr
   services_cidr                     = var.services_cidr
-  service_lb_subnet_id = (var.preferred_load_balancer == "public"
+  service_lb_subnet_id = var.load_balancer_subnet_defaults == "legacy" ? (var.preferred_load_balancer == "public"
     ? try(module.network.pub_lb_subnet_id, "") # safe destroy; validated in submodule
     : try(module.network.int_lb_subnet_id, "")
-  )
+  ) : null
+  # Select the blocks by visibility, so subnet IDs can remain unknown during planning.
+  service_lb_subnet_sets = var.load_balancer_subnet_defaults == "by_visibility" ? concat(
+    contains(["public", "both"], var.load_balancers) ? [{
+      visibility = "PUBLIC"
+      subnet_ids = length(var.public_load_balancer_subnet_ids) > 0 ? var.public_load_balancer_subnet_ids : [module.network.pub_lb_subnet_id]
+    }] : [],
+    contains(["internal", "both"], var.load_balancers) ? [{
+      visibility = "PRIVATE"
+      subnet_ids = [module.network.int_lb_subnet_id]
+    }] : [],
+  ) : []
   backend_nsg_ids = compact(flatten([
     var.backend_nsg_ids,
     try(module.network.worker_nsg_id, null),
