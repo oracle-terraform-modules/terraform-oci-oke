@@ -147,6 +147,13 @@ variable "load_balancer_subnet_defaults" {
   }
 }
 
+variable "public_load_balancer_subnet_ids" {
+  default     = []
+  description = "Ordered public default subnet OCIDs in by_visibility mode when load_balancers is public or both. Supply one public regional subnet or two public subnets in distinct availability domains. OKE uses the first subnet for network load balancers. An empty list uses the pub_lb subnet role."
+  type        = list(string)
+  nullable    = false
+}
+
 variable "preferred_load_balancer" {
   default     = "public"
   description = "The preferred load balancer subnets that OKE will automatically choose when creating a load balancer. Valid values are 'public' or 'internal'. If 'public' is chosen, the value for load_balancers must be either 'public' or 'both'. If 'private' is chosen, the value for load_balancers must be either 'internal' or 'both'. NOTE: Service annotations for internal load balancers must still be specified regardless of this setting. See <a href=https://github.com/oracle/oci-cloud-controller-manager/blob/master/docs/load-balancer-annotations.md>Load Balancer Annotations</a> for more information."

@@ -278,6 +278,7 @@ Relevant diagrams:
 | `image_signing_keys` | KMS key IDs used to verify signed images. | set(string) | `[]` |
 | `load_balancers` | Type of subnets created for load balancers. | `"public"` / `"internal"` / `"both"` | `"both"` |
 | `load_balancer_subnet_defaults` | Select a single default LB subnet or separate defaults for public and private Services. | `"legacy"` / `"by_visibility"` | `"legacy"` |
+| `public_load_balancer_subnet_ids` | Ordered override for the public default in visibility mode. Supply one regional subnet or two AD-specific subnets. | list(string) | `[]` |
 | `preferred_load_balancer` | Default load balancer subnet type in legacy mode. | `"public"` / `"internal"` | `"public"` |
 | `oidc_discovery_enabled` | Enable OIDC discovery for third-party token validation. Requires enhanced cluster. | `true` / `false` | `false` |
 | `oidc_token_auth_enabled` | Enable OIDC token authentication via API server flags. Requires enhanced cluster. | `true` / `false` | `false` |
@@ -293,10 +294,15 @@ load_balancer_subnet_defaults = "by_visibility"
 
 In this mode, `load_balancers` selects which defaults to configure: `public`
 uses the `pub_lb` role, `internal` uses `int_lb`, and `both` uses both roles.
-The module supports at most one public and one private default subnet. Each
-selected role needs a regional subnet, either created by the module or supplied
-through `subnets`. The cluster submodule requires OCI provider v10.0.0 or later
-in either mode.
+Each selected role uses one regional subnet, either created by the module or
+supplied through `subnets`. To use two public AD-specific subnets, set
+`public_load_balancer_subnet_ids = [<first subnet OCID>, <second subnet OCID>]`
+using public subnets in different availability domains of the cluster VCN.
+OCI Load Balancers use both subnets. OCI Network Load Balancers use the first
+subnet, so order matters. Set `subnets.pub_lb.create = "never"` if you do not
+need the module to create a separate public LB subnet. The private default
+still uses one `int_lb` subnet. The cluster submodule requires OCI provider
+v10.0.0 or later in either mode.
 
 The Service's internal annotation determines its visibility. Explicit subnet
 annotations override the cluster defaults. Before opting in on an existing

@@ -74,7 +74,7 @@ module "cluster" {
   service_lb_subnet_sets = var.load_balancer_subnet_defaults == "by_visibility" ? concat(
     contains(["public", "both"], var.load_balancers) ? [{
       visibility = "PUBLIC"
-      subnet_ids = [module.network.pub_lb_subnet_id]
+      subnet_ids = length(var.public_load_balancer_subnet_ids) > 0 ? var.public_load_balancer_subnet_ids : [module.network.pub_lb_subnet_id]
     }] : [],
     contains(["internal", "both"], var.load_balancers) ? [{
       visibility = "PRIVATE"
