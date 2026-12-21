@@ -19,6 +19,13 @@ variable "image_signing_keys" { type = set(string) }
 variable "kubernetes_version" { type = string }
 variable "pods_cidr" { type = string }
 variable "service_lb_subnet_id" { type = string }
+variable "service_lb_subnet_sets" {
+  type = list(object({
+    visibility = string
+    subnet_ids = list(string)
+  }))
+  default = []
+}
 variable "services_cidr" { type = string }
 variable "tag_namespace" { type = string }
 variable "use_defined_tags" { type = string }

@@ -1,6 +1,16 @@
 # Copyright (c) 2017, 2023 Oracle Corporation and/or its affiliates.
 # Licensed under the Universal Permissive License v 1.0 as shown at https://oss.oracle.com/licenses/upl
 
+locals {
+  use_lb_subnet_sets       = length(var.service_lb_subnet_sets) > 0
+  kubernetes_version_parts = split(".", trimprefix(var.kubernetes_version, "v"))
+  kubernetes_supports_lb_subnet_sets = try(
+    tonumber(local.kubernetes_version_parts[0]) > 1 ||
+    (tonumber(local.kubernetes_version_parts[0]) == 1 && tonumber(local.kubernetes_version_parts[1]) >= 34),
+    false,
+  )
+}
+
 resource "oci_containerengine_cluster" "k8s_cluster" {
   compartment_id     = var.compartment_id
   kms_key_id         = coalesce(var.cluster_kms_key_id, "none") != "none" ? var.cluster_kms_key_id : null
@@ -92,9 +102,18 @@ resource "oci_containerengine_cluster" "k8s_cluster" {
       backend_nsg_ids = var.backend_nsg_ids
       defined_tags    = var.service_lb_defined_tags
       freeform_tags   = var.service_lb_freeform_tags
+
+      dynamic "load_balancer_subnet_sets" {
+        for_each = var.service_lb_subnet_sets
+        content {
+          visibility = load_balancer_subnet_sets.value.visibility
+          subnet_ids = load_balancer_subnet_sets.value.subnet_ids
+        }
+      }
     }
 
-    service_lb_subnet_ids = compact([var.service_lb_subnet_id])
+    # Omit the legacy field in this mode. An explicit empty list can force replacement.
+    service_lb_subnet_ids = local.use_lb_subnet_sets ? null : compact([var.service_lb_subnet_id])
     ip_families           = var.ip_families
   }
 
@@ -114,12 +133,26 @@ resource "oci_containerengine_cluster" "k8s_cluster" {
     }
 
     precondition {
-      condition     = var.service_lb_subnet_id != null
+      condition     = local.use_lb_subnet_sets || var.service_lb_subnet_id != null
       error_message = <<-EOT
       Must have a service load balancer subnet ID for the preferred load balancer type.
         control_plane_is_public: ${coalesce(var.control_plane_is_public, "none")}
         service_lb_subnet_id: ${coalesce(var.service_lb_subnet_id, "none")}
       EOT
+    }
+
+    precondition {
+      condition     = !local.use_lb_subnet_sets || local.kubernetes_supports_lb_subnet_sets
+      error_message = "Load balancer subnet defaults by visibility require Kubernetes 1.34 or later."
+    }
+
+    precondition {
+      condition = alltrue(flatten([
+        for subnet_set in var.service_lb_subnet_sets : [
+          for subnet_id in subnet_set.subnet_ids : trimspace(subnet_id == null ? "" : subnet_id) != ""
+        ]
+      ]))
+      error_message = "Each selected load balancer visibility requires a subnet ID. Configure the corresponding pub_lb or int_lb subnet."
     }
   }
 }

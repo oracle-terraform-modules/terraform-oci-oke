@@ -136,6 +136,17 @@ variable "load_balancers" {
   }
 }
 
+variable "load_balancer_subnet_defaults" {
+  default     = "legacy"
+  description = "How OKE chooses default service load balancer subnets. 'legacy' uses preferred_load_balancer. 'by_visibility' uses the public and/or internal subnet roles selected by load_balancers and requires Kubernetes 1.34 or later."
+  type        = string
+  nullable    = false
+  validation {
+    condition     = contains(["legacy", "by_visibility"], var.load_balancer_subnet_defaults)
+    error_message = "Accepted values are legacy or by_visibility."
+  }
+}
+
 variable "preferred_load_balancer" {
   default     = "public"
   description = "The preferred load balancer subnets that OKE will automatically choose when creating a load balancer. Valid values are 'public' or 'internal'. If 'public' is chosen, the value for load_balancers must be either 'public' or 'both'. If 'private' is chosen, the value for load_balancers must be either 'internal' or 'both'. NOTE: Service annotations for internal load balancers must still be specified regardless of this setting. See <a href=https://github.com/oracle/oci-cloud-controller-manager/blob/master/docs/load-balancer-annotations.md>Load Balancer Annotations</a> for more information."
