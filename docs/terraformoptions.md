@@ -294,15 +294,17 @@ load_balancer_subnet_defaults = "by_visibility"
 
 In this mode, `load_balancers` selects which defaults to configure: `public`
 uses the `pub_lb` role, `internal` uses `int_lb`, and `both` uses both roles.
-Each selected role uses one regional subnet, either created by the module or
+Each selected role normally uses one subnet, either created by the module or
 supplied through `subnets`. To use two public AD-specific subnets, set
 `public_load_balancer_subnet_ids = [<first subnet OCID>, <second subnet OCID>]`
 using public subnets in different availability domains of the cluster VCN.
 OCI Load Balancers use both subnets. OCI Network Load Balancers use the first
 subnet, so order matters. Set `subnets.pub_lb.create = "never"` if you do not
-need the module to create a separate public LB subnet. The private default
-still uses one `int_lb` subnet. The cluster submodule requires OCI provider
-v10.0.0 or later in either mode.
+need the module to create a separate public LB subnet. The private default uses
+one `int_lb` subnet. A caller-supplied private AD-specific subnet can serve as
+the default for both private LBs and private NLBs. A regional subnet gives a
+private NLB regional scope. The cluster submodule requires OCI provider v10.0.0
+or later in either mode.
 
 The Service's internal annotation determines its visibility. Explicit subnet
 annotations override the cluster defaults. Before opting in on an existing
